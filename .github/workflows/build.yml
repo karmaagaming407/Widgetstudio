@@ -5,15 +5,12 @@ on:
   push:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout project
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -21,60 +18,55 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          cache: gradle
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Prepare signing
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Prepare Android SDK
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > my-release-key.jks
-            printf 'storeFile=my-release-key.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-              "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager not found"
+            exit 1
           fi
 
-      - name: Build Debug APK
-        id: debug
-        continue-on-error: true
-        run: |
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee debug-build.log
-          test ${PIPESTATUS[0]} -eq 0
+          echo "Using: $SDKMANAGER"
 
-      - name: Build Release APK
-        id: release
-        continue-on-error: true
-        run: |
-          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee release-build.log
-          test ${PIPESTATUS[0]} -eq 0
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
 
-      - name: Upload APKs and build logs
-        if: always()
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Check project files
+        run: |
+          echo "Project files:"
+          ls -la
+
+          if [ ! -f "settings.gradle" ] && [ ! -f "settings.gradle.kts" ]; then
+            echo "ERROR: Gradle settings file not found"
+            exit 1
+          fi
+
+      - name: Build debug and release APK
+        run: |
+          gradle assembleDebug assembleRelease --no-daemon --stacktrace
+
+      - name: Find generated APK files
+        run: |
+          echo "Searching for APK files..."
+          find . -type f -name "*.apk" -print
+
+      - name: Upload APK files
         uses: actions/upload-artifact@v4
         with:
-          name: Widget-Studio-Build-Results
+          name: Widget-Studio-APKs
           path: |
             app/build/outputs/apk/**/*.apk
-            release/Widget-Studio.apk
-            debug-build.log
-            release-build.log
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Fail if a build failed
-        if: steps.debug.outcome == 'failure' || steps.release.outcome == 'failure'
-        run: exit 1
+            release/*.apk
+          if-no-files-found: error
