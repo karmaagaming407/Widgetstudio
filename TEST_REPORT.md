@@ -12,12 +12,15 @@ no Gradle, no network, no device/emulator. Nothing below is claimed as passed un
 | Every class named in the manifest exists in the source | pass |
 | `when` over `ElType` is exhaustive in renderer and default-element factory | pass (manual review) |
 
+## v1.1 changes (plus-button flow, template system, editor) — also NOT compiled or run
+Static checks re-run after the changes: brackets balanced, XML valid, no references to removed code. Nothing else verified.
+
 ## NOT performed — please run on your phone
 Mark each after you test. Build first: `./gradlew assembleDebug` (expect possible compile fixes).
 
 | # | Test | Status |
 |---|---|---|
-| 1 | Project compiles; `assembleRelease` produces `release/Widget-Studio.apk` | not run |
+| 1 | Project compiles; `assembleRelease` produces `release/Easy-Widget.apk` | not run |
 | 2 | APK installs on Redmi Note 17 5G (HyperOS) | not run |
 | 3 | All 7 widget sizes (incl. Compact 2×1, Tall 1×2) appear in the widget picker | not run |
 | 4 | Add widget → design chooser → widget renders | not run |
@@ -38,3 +41,10 @@ Mark each after you test. Build first: `./gradlew assembleDebug` (expect possibl
 | 19 | "Add to home screen" pin flow on HyperOS launcher | not run |
 | 20 | Clock accuracy with battery saver on/off, Autostart on/off | not run |
 | 21 | Light / dark / AMOLED themes and accent change | not run |
+| 22 | + button creates a widget, size picker, preview, Save → launcher placement dialog | not run |
+| 23 | Placement on HyperOS: pin dialog appears (needs "Home screen shortcuts" permission) or fallback dialog is shown | not run |
+| 24 | Placed pinned widget shows the saved design (PinResultReceiver / ConfigureActivity pending hand-over) | not run |
+| 25 | Template detail → Add to Home Screen for each size | not run |
+| 26 | All 28 templates render without clipping at 2×2, 4×1, 4×2, 4×4 | not run |
+| 27 | Photo background covers whole widget at every size; drag-to-reposition; zoom | not run |
+| 28 | Drag to move, corner dot to resize, + Photo element, "Use as background" | not run |

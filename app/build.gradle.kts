@@ -73,11 +73,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 }
 
-// assembleRelease -> release/Widget-Studio.apk (project root)
+// assembleRelease -> release/Easy-Widget.apk (project root)
 val copyReleaseApk by tasks.registering(Copy::class) {
     from(layout.buildDirectory.dir("outputs/apk/release")) {
         include("*.apk")
-        rename { "Widget-Studio.apk" }
+        rename { "Easy-Widget.apk" }
     }
     into(rootProject.layout.projectDirectory.dir("release"))
 }

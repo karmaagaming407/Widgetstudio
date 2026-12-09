@@ -77,9 +77,21 @@ fun WidgetStudioApp(vm: AppViewModel) {
     val theme by vm.theme.collectAsState()
     AppTheme(theme) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Crossfade(targetState = vm.editing != null, label = "editor") { editing ->
-                if (editing) EditorScreen(vm) else MainShell(vm)
+            val screen = when {
+                vm.editing != null -> 2
+                vm.creating != null -> 3
+                vm.detail != null -> 4
+                else -> 0
             }
+            Crossfade(targetState = screen, label = "screen") { s ->
+                when (s) {
+                    2 -> EditorScreen(vm)
+                    3 -> NewWidgetScreen(vm)
+                    4 -> TemplateDetailScreen(vm)
+                    else -> MainShell(vm)
+                }
+            }
+            vm.fallback?.let { f -> FallbackDialog(f) { vm.fallback = null } }
         }
     }
 }
@@ -96,7 +108,7 @@ private fun MainShell(vm: AppViewModel) {
             }
         },
         floatingActionButton = {
-            if (vm.tab == 0) ExtendedFloatingActionButton(onClick = { vm.tab = 1 }, icon = { Icon(Icons.Default.Add, null) }, text = { Text("New widget") })
+            if (vm.tab == 0) ExtendedFloatingActionButton(onClick = { vm.startNew() }, icon = { Icon(Icons.Default.Add, "Create widget") }, text = { Text("New widget") })
         }
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
@@ -129,15 +141,17 @@ private fun LibraryScreen(vm: AppViewModel) {
     val list = designs
 
     Column(Modifier.fillMaxSize()) {
-        Header("Widget Studio", "Your widgets. Add them from the home screen widget picker, or pin them below.")
+        Header("Easy Widget", "Your widgets. Add them from the home screen widget picker, or pin them below.")
         when {
             list == null -> Unit
             list.isEmpty() -> Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("No widgets yet", style = MaterialTheme.typography.titleLarge)
                 Spacer(Modifier.height(8.dp))
-                Text("Pick a template to create your first one.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Tap + to create one in seconds, or start from a template.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = { vm.tab = 1 }) { Text("Browse templates") }
+                Button(onClick = { vm.startNew() }) { Text("Create your first widget") }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick = { vm.tab = 1 }) { Text("Browse templates") }
             }
             else -> LazyVerticalGrid(
                 columns = GridCells.Adaptive(170.dp), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
@@ -173,7 +187,7 @@ private fun LibraryScreen(vm: AppViewModel) {
         }
     }
 
-    pinFor?.let { d -> PinDialog(vm, d) { pinFor = null } }
+    pinFor?.let { d -> AddToHomeDialog(vm, d) { pinFor = null } }
     deleteFor?.let { d ->
         AlertDialog(
             onDismissRequest = { deleteFor = null },
@@ -185,32 +199,6 @@ private fun LibraryScreen(vm: AppViewModel) {
     }
 }
 
-@Composable
-fun PinDialog(vm: AppViewModel, d: WidgetDesign, onDone: () -> Unit) {
-    val ctx = LocalContext.current
-    AlertDialog(
-        onDismissRequest = onDone,
-        title = { Text("Add to home screen") },
-        text = {
-            Column {
-                Text("Choose the starting size. You can resize it on the home screen afterwards.", style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(8.dp))
-                PinSize.values().forEach { s ->
-                    TextButton(onClick = {
-                        val ok = vm.pin(ctx, d, s)
-                        if (!ok) Toast.makeText(
-                            ctx, "Your launcher can't pin widgets from apps. Long-press the home screen → Widgets → Widget Studio.", Toast.LENGTH_LONG
-                        ).show()
-                        onDone()
-                    }, modifier = Modifier.fillMaxWidth()) { Text(s.label) }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } }
-    )
-}
-
 // ---------------- Templates ----------------
 
 @Composable
@@ -219,17 +207,24 @@ private fun TemplatesScreen(vm: AppViewModel) {
     var filter by remember { mutableStateOf("All") }
     val filters = listOf("All", "Favorites") + Templates.categories
     val shown = Templates.all.filter {
-        when (filter) { "All" -> true; "Favorites" -> it.id in favs; else -> it.category == filter }
+        when (filter) {
+            "All" -> true
+            "Favorites" -> it.id in favs
+            else -> it.category == filter || filter in it.tags
+        }
     }
     Column(Modifier.fillMaxSize()) {
-        Header("Templates", "Pick a starting point. Everything is editable afterwards.")
+        Header("Templates", "Tap a template for a full preview, then add it to your home screen.")
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(filters) { f -> FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f) }) }
         }
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (shown.isEmpty()) item { Text("Nothing here yet. Tap the heart on a template to favorite it.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             items(shown, key = { it.id }) { t ->
-                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Card(
+                    onClick = { vm.openTemplate(t) },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                ) {
                     Column(Modifier.padding(12.dp)) {
                         DesignThumb(t.base, Modifier.fillMaxWidth())
                         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -240,7 +235,6 @@ private fun TemplatesScreen(vm: AppViewModel) {
                             IconButton(onClick = { vm.toggleFavorite(t.id) }) {
                                 Icon(if (t.id in favs) Icons.Default.Favorite else Icons.Default.FavoriteBorder, "Favorite", tint = MaterialTheme.colorScheme.primary)
                             }
-                            Button(onClick = { vm.startFromTemplate(t) }) { Text("Use") }
                         }
                     }
                 }
@@ -279,9 +273,9 @@ private fun SettingsScreen(vm: AppViewModel) {
 
             SectionTitle("Home screen tips (Xiaomi HyperOS)")
             Text(
-                "• Add widgets: long-press the home screen → Widgets → Widget Studio, or use \"Add to home screen\" on a widget card.\n" +
-                    "• \"Add to home screen\" needs the permission \"Home screen shortcuts\" for Widget Studio in the system app settings.\n" +
-                    "• For a clock that updates every minute, set Battery saver to \"No restrictions\" and enable Autostart for Widget Studio.\n" +
+                "• Add widgets: long-press the home screen → Widgets → Easy Widget, or use \"Add to home screen\" on a widget card.\n" +
+                    "• \"Add to home screen\" needs the permission \"Home screen shortcuts\" for Easy Widget in the system app settings.\n" +
+                    "• For a clock that updates every minute, set Battery saver to \"No restrictions\" and enable Autostart for Easy Widget.\n" +
                     "• Weather needs internet; without it the last downloaded forecast is shown.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -290,7 +284,7 @@ private fun SettingsScreen(vm: AppViewModel) {
                 ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }) { Text("Open app settings") }
             Spacer(Modifier.height(24.dp))
-            Text("Widget Studio 1.0.0 · no ads, no account, no tracking", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Easy Widget 1.0.0 · no ads, no account, no tracking", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(32.dp))
         }
     }

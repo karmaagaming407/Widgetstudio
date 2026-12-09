@@ -74,7 +74,10 @@ data class Element(
     val text: String = "",       // date pattern / free text / icon name
     val flag: Int = 0,           // clock mode 0 auto,1 24h,2 12h ; shape radius dp
     val flag2: Boolean = false,  // show seconds
-    val image: String? = null
+    val image: String? = null,
+    val imgZoom: Float = 1f,
+    val imgX: Float = 0f,
+    val imgY: Float = 0f
 )
 
 data class WidgetDesign(
@@ -129,6 +132,7 @@ fun Element.toJson(): JSONObject = JSONObject()
     .put("sp", textSp.toDouble()).put("c", color).put("ac", accent).put("al", align)
     .put("f", font).put("b", bold).put("t", text).put("fl", flag).put("f2", flag2)
     .put("img", image ?: JSONObject.NULL)
+    .put("iz", imgZoom.toDouble()).put("ix", imgX.toDouble()).put("iy", imgY.toDouble())
 
 fun elementFromJson(o: JSONObject): Element = Element(
     id = o.optString("id", UUID.randomUUID().toString().take(8)),
@@ -147,7 +151,10 @@ fun elementFromJson(o: JSONObject): Element = Element(
     text = o.optString("t", ""),
     flag = o.optInt("fl", 0),
     flag2 = o.optBoolean("f2", false),
-    image = if (o.isNull("img")) null else o.optString("img")
+    image = if (o.isNull("img")) null else o.optString("img"),
+    imgZoom = o.optDouble("iz", 1.0).toFloat(),
+    imgX = o.optDouble("ix", 0.0).toFloat(),
+    imgY = o.optDouble("iy", 0.0).toFloat()
 )
 
 fun WidgetDesign.toJson(): JSONObject {

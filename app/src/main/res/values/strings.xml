@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Widget Studio</string>
-    <string name="widget_small">Widget Studio · Small (2×2)</string>
-    <string name="widget_compact">Widget Studio · Compact (2×1)</string>
-    <string name="widget_tall">Widget Studio · Tall (1×2)</string>
-    <string name="widget_medium">Widget Studio · Medium (4×2)</string>
-    <string name="widget_wide">Widget Studio · Wide (4×1)</string>
-    <string name="widget_large">Widget Studio · Large (4×4)</string>
-    <string name="widget_xlarge">Widget Studio · Extra large (flexible)</string>
+    <string name="app_name">Easy Widget</string>
+    <string name="widget_small">Easy Widget · Small (2×2)</string>
+    <string name="widget_compact">Easy Widget · Compact (2×1)</string>
+    <string name="widget_tall">Easy Widget · Tall (1×2)</string>
+    <string name="widget_medium">Easy Widget · Medium (4×2)</string>
+    <string name="widget_wide">Easy Widget · Wide (4×1)</string>
+    <string name="widget_large">Easy Widget · Large (4×4)</string>
+    <string name="widget_xlarge">Easy Widget · Extra large (flexible)</string>
     <string name="widget_desc_small">Your own custom widget, small size. Resizable.</string>
     <string name="widget_desc_compact">Your own custom widget, compact 2×1 strip. Resizable.</string>
     <string name="widget_desc_tall">Your own custom widget, tall 1×2 strip. Resizable.</string>
