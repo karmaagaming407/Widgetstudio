@@ -23,6 +23,7 @@ private val K_FAVS = stringSetPreferencesKey("favorites")
 private val K_MODE = intPreferencesKey("theme_mode")
 private val K_ACCENT = intPreferencesKey("accent")
 private val K_PENDING = stringPreferencesKey("pending")
+private val K_LASTPIN = stringPreferencesKey("last_pin")
 
 data class ThemePrefs(val mode: Int = 0, val accent: Int = 0xFF7C5CFF.toInt()) // mode: 0 system,1 light,2 dark,3 AMOLED
 
@@ -77,8 +78,12 @@ class Repo private constructor(private val ctx: Context) {
     }
 
     /** Used by "Add to home screen": the next widget the launcher creates adopts this design. */
-    suspend fun setPending(designId: String) {
-        ds.edit { p -> p[K_PENDING] = "$designId|${System.currentTimeMillis()}" }
+    suspend fun setPending(designId: String, ttlMs: Long = 120_000L) {
+        ds.edit { p ->
+            val now = System.currentTimeMillis()
+            p[K_PENDING] = "$designId|$now|$ttlMs"
+            p[K_LASTPIN] = "$designId|$now"
+        }
     }
 
     suspend fun takePending(): String? {
@@ -87,12 +92,21 @@ class Repo private constructor(private val ctx: Context) {
             val v = p[K_PENDING]
             if (v != null) {
                 val parts = v.split("|")
+                val ttl = parts.getOrNull(2)?.toLongOrNull() ?: 120_000L
                 val age = System.currentTimeMillis() - (parts.getOrNull(1)?.toLongOrNull() ?: 0L)
-                if (age in 0..120_000L) result = parts[0]
+                if (age in 0..ttl) result = parts[0]
                 p.remove(K_PENDING)
             }
         }
         return result
+    }
+
+    /** Design requested through "Add to home screen" in the last 10 minutes (not consumed). */
+    suspend fun recentPin(): String? {
+        val v = ds.data.first()[K_LASTPIN] ?: return null
+        val parts = v.split("|")
+        val age = System.currentTimeMillis() - (parts.getOrNull(1)?.toLongOrNull() ?: 0L)
+        return if (age in 0..600_000L) parts[0] else null
     }
 
     private fun decodeBindings(s: String?): Map<Int, String> = runCatching {

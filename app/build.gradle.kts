@@ -71,16 +71,27 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20231013") // real org.json for JVM unit tests (Android stubs return nothing)
 }
 
-// assembleRelease -> release/Widget-Studio.apk (project root)
+// assembleRelease -> release/Easy-Widget-Release.apk, assembleDebug -> release/Easy-Widget-Debug.apk
 val copyReleaseApk by tasks.registering(Copy::class) {
     from(layout.buildDirectory.dir("outputs/apk/release")) {
         include("*.apk")
-        rename { "Widget-Studio.apk" }
+        rename { "Easy-Widget-Release.apk" }
+    }
+    into(rootProject.layout.projectDirectory.dir("release"))
+}
+val copyDebugApk by tasks.registering(Copy::class) {
+    from(layout.buildDirectory.dir("outputs/apk/debug")) {
+        include("*.apk")
+        rename { "Easy-Widget-Debug.apk" }
     }
     into(rootProject.layout.projectDirectory.dir("release"))
 }
 tasks.configureEach {
     if (name == "assembleRelease") finalizedBy(copyReleaseApk)
+    if (name == "assembleDebug") finalizedBy(copyDebugApk)
 }

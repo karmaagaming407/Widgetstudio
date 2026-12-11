@@ -13,7 +13,7 @@ import kotlin.math.max
 
 /** User images are copied into app storage (downsampled), so widgets never depend on gallery URIs or permissions. */
 object Images {
-    private const val MAX_DIM = 1280
+    private const val MAX_DIM = 1600
     private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
     }

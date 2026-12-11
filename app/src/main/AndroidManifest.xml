@@ -89,6 +89,10 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_xlarge" />
         </receiver>
 
+        <receiver
+            android:name=".widget.PinResultReceiver"
+            android:exported="false" />
+
         <!-- Boot, time/timezone changes, app update and the self-scheduled refresh alarm. -->
         <receiver
             android:name=".widget.SystemEventReceiver"

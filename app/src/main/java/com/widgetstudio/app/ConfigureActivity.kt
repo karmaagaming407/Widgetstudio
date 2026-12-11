@@ -42,7 +42,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Shown by the launcher when a Widget Studio widget is added (or reconfigured).
+ * Shown by the launcher when a Easy Widget widget is added (or reconfigured).
  * If the user used "Add to home screen" inside the app, the pending design is applied silently instead.
  */
 class ConfigureActivity : ComponentActivity() {
@@ -98,7 +98,7 @@ class ConfigureActivity : ComponentActivity() {
                         item {
                             OutlinedButton(onClick = {
                                 startActivity(Intent(this@ConfigureActivity, MainActivity::class.java))
-                            }, modifier = Modifier.fillMaxWidth()) { Text("Open Widget Studio to design one") }
+                            }, modifier = Modifier.fillMaxWidth()) { Text("Open Easy Widget to design one") }
                             Spacer(Modifier.height(32.dp))
                         }
                     }

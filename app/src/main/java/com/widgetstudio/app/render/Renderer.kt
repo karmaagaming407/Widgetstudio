@@ -120,7 +120,9 @@ object Renderer {
                     style = Paint.Style.STROKE; strokeWidth = 1.5f * dens; color = 0xFF00E5FF.toInt()
                     pathEffect = DashPathEffect(floatArrayOf(6 * dens, 4 * dens), 0f)
                 }
-                c.drawRect(rectOf(e, content), sp)
+                val rr = rectOf(e, content)
+                c.drawRect(rr, sp)
+                c.drawCircle(rr.right, rr.bottom, 6f * dens, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF00E5FF.toInt() })
             }
         }
         return bmp
@@ -322,8 +324,13 @@ object Renderer {
                 val bmp = Images.load(ctx, e.image)
                 c.save()
                 c.clipPath(Path().apply { addRoundRect(r, rad, rad, Path.Direction.CW) })
-                if (bmp != null) drawCover(c, bmp, r, 1f, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true })
-                else c.drawRect(r, Paint().apply { color = 0x22FFFFFF })
+                if (bmp != null) {
+                    drawCover(c, bmp, r, e.imgZoom, e.imgX, e.imgY, Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true })
+                } else {
+                    c.drawRect(r, Paint().apply { color = 0x33808080 })
+                    val ts = 14f * sc * dens
+                    drawFit(c, "Add photo", RectF(r.left + r.width() * 0.1f, r.centerY() - r.height() * 0.15f, r.right - r.width() * 0.1f, r.centerY() + r.height() * 0.15f), paint(e, d, dens, ts), 1, ts)
+                }
                 c.restore()
             }
             ElType.SHAPE -> {
@@ -400,7 +407,7 @@ object Renderer {
     private fun drawEvents(ctx: Context, c: Canvas, r: RectF, e: Element, d: WidgetDesign, dens: Float, size: Float, data: WidgetData) {
         val evs = data.events
         val p = paint(e, d, dens, size)
-        if (evs == null) { drawMulti(c, "Allow calendar access in Widget Studio (editor → Data tab)", r, p, 0, size, dens); return }
+        if (evs == null) { drawMulti(c, "Allow calendar access in Easy Widget (editor → Data tab)", r, p, 0, size, dens); return }
         if (evs.isEmpty()) { drawMulti(c, "No upcoming events", r, p, 0, size, dens); return }
         val rowH = size * 1.55f
         val maxRows = max(1, (r.height() / rowH).toInt())
