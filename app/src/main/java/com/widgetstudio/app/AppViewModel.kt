@@ -97,6 +97,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---- + button flow ----
     fun startNew() { creating = Templates.newBlank() }
     fun cancelNew() { creating = null }
+    fun updateNew(d: WidgetDesign) { creating = d }
     fun customizeNew(size: SizeOption) {
         val d = creating ?: return
         editorSize = size; creating = null; editing = d
@@ -108,6 +109,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun customizeTemplate(t: Templates.Tpl, size: SizeOption) {
         editorSize = size; detail = null; editing = Templates.create(t)
     }
+    /** Square-ish designs start as 2×2, everything else as 4×2; the user can pick any size on the detail page. */
+    fun suggestedSize(t: Templates.Tpl): SizeOption =
+        if (t.id in setOf("battery_ring", "mono_date", "cal_month", "clock_bigtype", "stack_gradient", "sunset_soft", "polaroid", "lavender_quote")) SizeOption.S2X2
+        else SizeOption.M4X2
+
     fun addTemplateToHome(t: Templates.Tpl, size: SizeOption) {
         addToHome(Templates.create(t), size) { detail = null }
     }
@@ -170,7 +176,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 )
                 ok = try { mgr.requestPinAppWidget(ComponentName(app, size.pin.cls), null, cb) } catch (e: Exception) { false }
             }
-            if (ok) Toast.makeText(app, "Confirm in your launcher to place the widget", Toast.LENGTH_LONG).show()
+            if (ok) Toast.makeText(app, "Confirm in your launcher to place the widget. Nothing showing? Allow \"Home screen shortcuts\" for Easy Widget in the app settings.", Toast.LENGTH_LONG).show()
             else fallback = Fallback(d.name, size)
             onDone()
         }

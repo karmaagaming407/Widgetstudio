@@ -214,7 +214,7 @@ private fun TemplatesScreen(vm: AppViewModel) {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        Header("Templates", "Tap a template for a full preview, then add it to your home screen.")
+        Header("Templates", "Press Add to put a template on your home screen. Tap a card for a bigger preview and other sizes.")
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(filters) { f -> FilterChip(selected = filter == f, onClick = { filter = f }, label = { Text(f) }) }
         }
@@ -235,6 +235,7 @@ private fun TemplatesScreen(vm: AppViewModel) {
                             IconButton(onClick = { vm.toggleFavorite(t.id) }) {
                                 Icon(if (t.id in favs) Icons.Default.Favorite else Icons.Default.FavoriteBorder, "Favorite", tint = MaterialTheme.colorScheme.primary)
                             }
+                            Button(onClick = { vm.addTemplateToHome(t, vm.suggestedSize(t)) }) { Text("Add") }
                         }
                     }
                 }

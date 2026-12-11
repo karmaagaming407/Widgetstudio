@@ -49,8 +49,10 @@ import com.widgetstudio.app.AppViewModel
 import com.widgetstudio.app.Fallback
 import com.widgetstudio.app.SizeOption
 import com.widgetstudio.app.data.DataCollector
+import com.widgetstudio.app.model.BgType
 import com.widgetstudio.app.model.WidgetDesign
 import com.widgetstudio.app.render.Renderer
+import kotlin.math.max
 import kotlin.math.min
 
 /** Shows the widget at its (estimated) real size on a wallpaper-like backdrop. */
@@ -107,7 +109,33 @@ fun NewWidgetScreen(vm: AppViewModel) {
         DevicePreview(d, size)
         Text(caption(ctx, size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         Spacer(Modifier.height(20.dp))
-        Text("3. Save and place it", style = MaterialTheme.typography.titleMedium)
+
+        Text("3. Add a photo (optional)", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "The photo fills the whole widget, edge to edge, without stretching. Set the corner radius to 0 so it reaches every corner.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
+        )
+        val pick = rememberImagePicker { f ->
+            vm.updateNew(
+                d.copy(
+                    bgType = BgType.IMAGE, bgImage = f, imgZoom = 1f, imgX = 0f, imgY = 0f,
+                    overlayAlpha = max(d.overlayAlpha, 0.15f), textShadow = true
+                )
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = pick) { Text(if (d.bgImage == null) "Add photo" else "Change photo") }
+            if (d.bgImage != null) OutlinedButton(onClick = { vm.updateNew(d.copy(bgType = BgType.GRADIENT, bgImage = null)) }) { Text("Remove photo") }
+        }
+        if (d.bgImage != null) {
+            LabeledSlider("Zoom", d.imgZoom, 1f..3f, { vm.updateNew(d.copy(imgZoom = it)) }) { "${String.format("%.1f", it)}×" }
+            LabeledSlider("Move left / right", d.imgX, -1f..1f, { vm.updateNew(d.copy(imgX = it)) })
+            LabeledSlider("Move up / down", d.imgY, -1f..1f, { vm.updateNew(d.copy(imgY = it)) })
+            LabeledSlider("Darken photo", d.overlayAlpha, 0f..0.9f, { vm.updateNew(d.copy(overlayAlpha = it)) })
+        }
+        LabeledSlider("Corner radius", d.cornerDp, 0f..60f, { vm.updateNew(d.copy(cornerDp = it)) }) { "${it.toInt()} dp" }
+        Spacer(Modifier.height(20.dp))
+        Text("4. Save and place it", style = MaterialTheme.typography.titleMedium)
         Text(
             "Save opens Android's own widget placement. If your launcher doesn't support that, you'll get steps for adding it from the widget picker.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)

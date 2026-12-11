@@ -13,6 +13,7 @@ import android.os.Build
 import android.util.Log
 import android.util.SizeF
 import android.widget.RemoteViews
+import com.widgetstudio.app.ConfigureActivity
 import com.widgetstudio.app.MainActivity
 import com.widgetstudio.app.QuickNoteActivity
 import com.widgetstudio.app.R
@@ -196,10 +197,13 @@ object WidgetUpdater {
     }
 
     private fun clickIntent(ctx: Context, id: Int, d: WidgetDesign?): PendingIntent {
-        val intent = if (d != null && d.hasNote) {
+        val intent = if (d == null) {
+            // design was deleted: tapping lets the user pick a new one for THIS widget
+            Intent(ctx, ConfigureActivity::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+        } else if (d.hasNote) {
             Intent(ctx, QuickNoteActivity::class.java).putExtra("design", d.id)
         } else {
-            Intent(ctx, MainActivity::class.java).apply { if (d != null) putExtra("edit", d.id) }
+            Intent(ctx, MainActivity::class.java).putExtra("edit", d.id)
         }
         intent.data = Uri.parse("widgetstudio://widget/$id")
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -216,7 +220,7 @@ object WidgetUpdater {
             ctx, 0, Intent(ctx, SystemEventReceiver::class.java).setAction(ACTION_TICK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val used = ids.mapNotNull { id -> designs.firstOrNull { it.id == binds[id] } }
+        val used = ids.toList().mapNotNull { id -> designs.firstOrNull { it.id == binds[id] } }
         val clock = used.any { it.uses(ElType.TIME) || it.uses(ElType.HOURS) || it.uses(ElType.MINUTES) }
         val slow = used.any {
             it.uses(ElType.BATTERY_TEXT) || it.uses(ElType.BATTERY_BAR) || it.uses(ElType.BATTERY_RING) ||

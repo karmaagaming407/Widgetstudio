@@ -20,7 +20,7 @@ Mark each after you test. Build first: `./gradlew assembleDebug` (expect possibl
 
 | # | Test | Status |
 |---|---|---|
-| 1 | Project compiles; `assembleRelease` produces `release/Easy-Widget.apk` | not run |
+| 1 | Project compiles; both APKs are produced (`Easy-Widget-Debug.apk`, `Easy-Widget-Release.apk`) | not run |
 | 2 | APK installs on Redmi Note 17 5G (HyperOS) | not run |
 | 3 | All 7 widget sizes (incl. Compact 2×1, Tall 1×2) appear in the widget picker | not run |
 | 4 | Add widget → design chooser → widget renders | not run |
@@ -48,3 +48,7 @@ Mark each after you test. Build first: `./gradlew assembleDebug` (expect possibl
 | 26 | All 28 templates render without clipping at 2×2, 4×1, 4×2, 4×4 | not run |
 | 27 | Photo background covers whole widget at every size; drag-to-reposition; zoom | not run |
 | 28 | Drag to move, corner dot to resize, + Photo element, "Use as background" | not run |
+| 29 | JVM unit tests (`ModelsTest`: size classes, JSON round trip, template sanity) written but never executed | not run |
+| 30 | Delete a design that a widget uses → widget shows placeholder; tapping it opens the chooser for that widget | not run |
+| 31 | + button: add photo → covers the full widget at 2×2, 4×1, 4×2, 4×4 with corner radius 0 (no gaps at corners/edges) | not run |
+| 32 | Templates list: Add button places the widget (launcher confirmation) and it shows the template | not run |

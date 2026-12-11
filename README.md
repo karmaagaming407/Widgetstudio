@@ -20,8 +20,8 @@ No ads, no account, no tracking. Permissions: `INTERNET` (weather), `RECEIVE_BOO
 
 ## Creating widgets (v1.1)
 - **+ button** (My widgets): creates a ready-made widget instantly → choose a size (2×2, 4×1, 4×2, 4×4, plus 2×1, 1×2, XL) →
-  preview at the estimated real size → **Save** opens Android's own widget placement (`requestPinAppWidget`). *Customize* opens the editor first.
-- **Templates**: 28 templates in 10 categories (Minimal, Modern, Aesthetic, Photography, Clock, Calendar, Weather, Battery, Productivity, Custom).
+  preview at the estimated real size → optional **photo that fills the whole widget** (zoom/move/darken, corner radius down to 0) → **Save** opens Android's own widget placement (`requestPinAppWidget`). *Customize* opens the editor first.
+- **Templates**: every template card has an **Add** button that immediately asks Android to place it on the home screen (you confirm in the launcher's own dialog; apps cannot skip that). 28 templates in 10 categories (Minimal, Modern, Aesthetic, Photography, Clock, Calendar, Weather, Battery, Productivity, Custom).
   Tap one for a detail preview → **Add to Home Screen** or **Customize first**. Everything stays editable.
 - **Editor**: `+ Text / + Photo / + Shape / + Icon`, drag to move, drag the blue corner dot to resize, drag empty space to move a
   background photo (it always covers the whole widget, never stretched), per-photo zoom/position, "Use as background".
@@ -35,9 +35,9 @@ No ads, no account, no tracking. Permissions: `INTERNET` (weather), `RECEIVE_BOO
 gradle wrapper --gradle-version 8.9      # once; creates gradlew
 ./gradlew assembleDebug assembleRelease
 ```
-Output: `release/Easy-Widget.apk` (copied automatically) and `app/build/outputs/apk/debug/app-debug.apk`.
-**C) GitHub Actions** — push this folder to a GitHub repo; `.github/workflows/build.yml` builds both APKs and uploads them as the
-artifact *Easy-Widget-APKs*.
+Output: `release/Easy-Widget-Release.apk` and `release/Easy-Widget-Debug.apk` (both copied automatically).
+**C) GitHub Actions** — push this folder to a GitHub repo; `.github/workflows/build.yml` builds both APKs and runs the unit tests, builds both APKs and uploads them as the
+artifact *Easy-Widget-APKs* (`Easy-Widget-Debug.apk`, `Easy-Widget-Release.apk`).
 
 ### Signing
 Without setup the release APK is signed with the local Android **debug** key — fine for installing on your own phone, not for Play Store.
